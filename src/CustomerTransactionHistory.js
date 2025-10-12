@@ -202,6 +202,7 @@ function CustomerTransactionHistory() {
           return method;
         })() :
         (transaction.paymentMethod || 'N/A'),
+      `Rs. ${getTransactionAmount(transaction).toFixed(2)}`,
       transaction.type === 'payment' ? 
         (() => {
           let details = transaction.comment || transaction.paymentComment || 'N/A';
@@ -218,7 +219,7 @@ function CustomerTransactionHistory() {
 
     // Create table
     autoTable(doc, {
-      head: [['Date', 'Time', 'Type', 'Method', 'Details']],
+      head: [['Date', 'Time', 'Type', 'Method', 'Amount', 'Details']],
       body: tableData,
       startY: 75,
       styles: {
@@ -252,7 +253,7 @@ function CustomerTransactionHistory() {
   const exportToCSV = () => {
     if (!selectedCustomer || transactions.length === 0) return;
 
-    const headers = ['Date', 'Time', 'Type', 'Method', 'Details'];
+    const headers = ['Date', 'Time', 'Type', 'Method', 'Amount', 'Details'];
     const csvData = transactions.map(transaction => [
       formatDate(transaction.date),
       formatTime(transaction.date),
@@ -266,6 +267,7 @@ function CustomerTransactionHistory() {
           return method;
         })() :
         (transaction.paymentMethod || 'N/A'),
+      getTransactionAmount(transaction).toFixed(2),
       transaction.type === 'payment' ? 
         (() => {
           let details = transaction.comment || transaction.paymentComment || 'N/A';
@@ -430,7 +432,9 @@ function CustomerTransactionHistory() {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Method
                       </th>
-                      
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Amount
+                      </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Details
                       </th>
@@ -457,7 +461,15 @@ function CustomerTransactionHistory() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           {getTransactionMethod(transaction)}
                         </td>
-                        
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          <div className={`font-semibold ${
+                            getTransactionType(transaction) === 'Payment' 
+                              ? 'text-green-600' 
+                              : 'text-blue-600'
+                          }`}>
+                            Rs. {getTransactionAmount(transaction).toFixed(2)}
+                          </div>
+                        </td>
                         <td className="px-6 py-4 text-sm text-gray-900">
                                                      {transaction.type === 'payment' ? (
                              <div>
